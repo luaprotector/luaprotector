@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LuaBin - Private Lua Script Sharing</title>
+    <style>
+        /* Space/Purple Theme */
+        body {
+            background: linear-gradient(to bottom, #0a001f, #1a003f); /* Deep space purple gradient */
+            color: #e0e0ff; /* Light purple text */
+            font-family: 'Arial', sans-serif;
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Starry background animation */
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><circle cx="10" cy="10" r="1" fill="white"/><circle cx="30" cy="40" r="1" fill="white"/><circle cx="60" cy="20" r="1" fill="white"/><circle cx="80" cy="70" r="1" fill="white"/><circle cx="50" cy="90" r="1" fill="white"/></svg>') repeat;
+            opacity: 0.1;
+            animation: stars-twinkle 5s infinite alternate;
+            z-index: -1;
+        }
+
+        @keyframes stars-twinkle {
+            0% { opacity: 0.1; }
+            100% { opacity: 0.2; }
+        }
+
+        /* Container with animations */
+        .container {
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 40px;
+            background: rgba(30, 0, 60, 0.8); /* Semi-transparent purple */
+            border-radius: 15px;
+            box-shadow: 0 0 20px rgba(128, 0, 255, 0.5);
+            animation: fade-in 1s ease-out, glow-pulse 2s infinite alternate;
+        }
+
+        @keyframes fade-in {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes glow-pulse {
+            0% { box-shadow: 0 0 10px rgba(128, 0, 255, 0.3); }
+            100% { box-shadow: 0 0 30px rgba(128, 0, 255, 0.7); }
+        }
+
+        h1 {
+            text-align: center;
+            color: #bb86fc; /* Purple accent */
+            animation: text-glow 1.5s infinite alternate;
+        }
+
+        @keyframes text-glow {
+            0% { text-shadow: 0 0 5px #bb86fc; }
+            100% { text-shadow: 0 0 15px #bb86fc; }
+        }
+
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        textarea, input[type="file"], button {
+            padding: 15px;
+            border: 1px solid #6200ea;
+            border-radius: 8px;
+            background: #120029;
+            color: #e0e0ff;
+            font-size: 16px;
+            transition: border-color 0.3s, transform 0.3s;
+        }
+
+        textarea:focus, input[type="file"]:focus, button:hover {
+            border-color: #bb86fc;
+            transform: scale(1.02);
+        }
+
+        button {
+            background: #6200ea;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.3s;
+        }
+
+        button:hover {
+            background: #bb86fc;
+        }
+
+        #result {
+            margin-top: 30px;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 8px;
+            animation: slide-up 0.5s ease-out;
+        }
+
+        @keyframes slide-up {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Floating particles for space effect */
+        .particles {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            z-index: -1;
+        }
+
+        .particle {
+            position: absolute;
+            background: #ffffff;
+            border-radius: 50%;
+            opacity: 0.5;
+            animation: float 10s infinite linear;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(-100vh); }
+        }
+    </style>
+</head>
+<body>
+    <div class="particles">
+        <!-- Generate some particles -->
+        <div class="particle" style="left: 10%; width: 2px; height: 2px; animation-duration: 15s;"></div>
+        <div class="particle" style="left: 20%; width: 1px; height: 1px; animation-duration: 20s;"></div>
+        <div class="particle" style="left: 30%; width: 3px; height: 3px; animation-duration: 12s;"></div>
+        <div class="particle" style="left: 40%; width: 2px; height: 2px; animation-duration: 18s;"></div>
+        <div class="particle" style="left: 50%; width: 1px; height: 1px; animation-duration: 22s;"></div>
+        <div class="particle" style="left: 60%; width: 2px; height: 2px; animation-duration: 14s;"></div>
+        <div class="particle" style="left: 70%; width: 3px; height: 3px; animation-duration: 16s;"></div>
+        <div class="particle" style="left: 80%; width: 1px; height: 1px; animation-duration: 19s;"></div>
+        <div class="particle" style="left: 90%; width: 2px; height: 2px; animation-duration: 13s;"></div>
+    </div>
+
+    <div class="container">
+        <h1>LuaBin - Secure Lua Script Pastebin</h1>
+        <p>Upload your Lua code or file. We'll generate a private URL that only you can use to fetch it via loadstring (e.g., in Roblox: loadstring(game:HttpGet("your-private-url"))()). The script is stored privately and not publicly accessible.</p>
+        
+        <form id="uploadForm">
+            <textarea id="luaCode" rows="10" placeholder="Paste your Lua code here..."></textarea>
+            <input type="file" id="luaFile" accept=".lua,.txt">
+            <button type="submit">Upload and Generate Private Link</button>
+        </form>
+        
+        <div id="result" style="display: none;">
+            <h2>Your Private Link:</h2>
+            <p id="privateUrl"></p>
+            <p>Use in Lua: <code>loadstring(game:HttpGet("YOUR_URL_HERE"))()</code></p>
+        </div>
+    </div>
+
+    <script>
+        // Frontend JavaScript for handling form (Note: This is client-side only; backend needed for actual storage)
+        const form = document.getElementById('uploadForm');
+        const result = document.getElementById('result');
+        const privateUrl = document.getElementById('privateUrl');
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const code = document.getElementById('luaCode').value;
+            const file = document.getElementById('luaFile').files[0];
+
+            let luaContent = code;
+            if (file) {
+                luaContent = await file.text(); // Read file content
+            }
+
+            if (!luaContent) {
+                alert('Please provide Lua code or a file.');
+                return;
+            }
+
+            // Simulate backend call: In real setup, send to server via fetch.POST
+            // For demo, generate a fake unique ID
+            const uniqueId = Math.random().toString(36).substring(2);
+            const url = `https://your-server.com/paste/${uniqueId}`; // Replace with actual server URL
+
+            // Simulate storing (in real: server stores in DB with private access)
+            console.log('Stored Lua:', luaContent); // Placeholder
+
+            privateUrl.textContent = url;
+            result.style.display = 'block';
+            result.scrollIntoView({ behavior: 'smooth' });
+        });
+
+        // Add more particles dynamically for better effect
+        for (let i = 0; i < 20; i++) {
+            const particle = document.createElement('div');
+            particle.className = 'particle';
+            particle.style.left = `${Math.random() * 100}%`;
+            particle.style.width = `${Math.random() * 3 + 1}px`;
+            particle.style.height = particle.style.width;
+            particle.style.animationDuration = `${Math.random() * 10 + 10}s`;
+            particle.style.animationDelay = `${Math.random() * 5}s`;
+            document.querySelector('.particles').appendChild(particle);
+        }
+    </script>
+</body>
+</html>
